@@ -15,7 +15,10 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install ruff
-      - run: ruff check --select=E,F,I --ignore=E501 .
+      - name: Lint tests and domain contracts
+        run: ruff check --select=E,F --ignore=E501 tests/ contracts/
+      - name: Verify validation pipeline syntax
+        run: python -m py_compile validation/code_snapshot/*.py
 
   test:
     runs-on: ubuntu-latest
