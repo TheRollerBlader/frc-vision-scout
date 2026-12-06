@@ -5,6 +5,7 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   lint:
@@ -15,8 +16,19 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install ruff
-      - name: Lint tests and domain contracts
-        run: ruff check --select=E,F --ignore=E501 tests/ contracts/
+      - name: Lint tests, domain contracts, and analytics modules
+        run: |
+          ruff check --select=E,F --ignore=E501 \
+            tests/ \
+            contracts/ \
+            validation/code_snapshot/homography.py \
+            validation/code_snapshot/bumper_filter.py \
+            validation/code_snapshot/calibration_schema.py \
+            validation/code_snapshot/defense_engagement.py \
+            validation/code_snapshot/field_svg_visualizer.py \
+            validation/code_snapshot/match_schedule_stream.py \
+            validation/code_snapshot/scouting_sync_engine.py \
+            validation/code_snapshot/review_*.py
       - name: Verify validation pipeline syntax
         run: python -m py_compile validation/code_snapshot/*.py
 

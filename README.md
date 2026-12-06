@@ -310,6 +310,32 @@ Required for various components:
 
 ---
 
+## Video Review, Tracklet Reconciliation & CI Verification
+
+The analytics layer in `validation/code_snapshot/` links planar field calibration, temporal bumper filtering, mentor override reconciliation, and TBA/Statbotics schedule sync:
+
+```mermaid
+flowchart LR
+    CALIB["calibration_schema.py + homography.py<br/>(4-Point Planar Field Projection)"] --> FILTER["bumper_filter.py + bumper_distortion_guard.py<br/>(Temporal Majority Voting)"]
+    FILTER --> RECON["review_reconciler.py<br/>(Mentor Overrides + Tracklet Stitching)"]
+    RECON --> TIMELINE["review_timeline_svg.py<br/>(Tracklet & Stitch Timeline SVG)"]
+    RECON --> FIELD["field_svg_visualizer.py<br/>(16.54m x 8.21m Trajectory & Defense SVG)"]
+    RECON --> STORE["review_session_store.py<br/>(Atomic Session Store + TBA/Statbotics Sync)"]
+    SCHED["match_schedule_stream.py + scouting_sync_engine.py"] --> STORE
+```
+
+### Verification & CI Checks
+
+```bash
+# Run full Pytest suite (homography, bumper filter, defense engagement, review pipeline)
+pytest tests/ -v
+
+# Run Ruff lint checks on tests, contracts, and review/analytics modules
+ruff check --select=E,F --ignore=E501 tests/ contracts/ validation/code_snapshot/review_*.py
+```
+
+---
+
 ## Acknowledgements
 
 - **[Spectrum 3847](https://spectrum3847.org/)** — FRC robot CAD collection
