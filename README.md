@@ -322,6 +322,9 @@ flowchart LR
     RECON --> FIELD["field_svg_visualizer.py<br/>(16.54m x 8.21m Trajectory & Defense SVG)"]
     RECON --> STORE["review_session_store.py<br/>(Atomic Session Store + TBA/Statbotics Sync)"]
     SCHED["match_schedule_stream.py + scouting_sync_engine.py"] --> STORE
+    STORE --> API["review_api_contract.py + review_api_service.py<br/>(Pydantic v2 Validation + Frame Slice Handlers)"]
+    API --> CALSVG["review_calibration_svg.py<br/>(Calibration Polygon & BBox SVG)"]
+    API --> HTTP["review_http_server.py<br/>(ThreadingHTTPServer & Session Registry)"]
 ```
 
 ### Verification & CI Checks
