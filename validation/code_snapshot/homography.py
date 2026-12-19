@@ -41,11 +41,11 @@ class FieldHomography:
             raise ValueError("Exactly 4 point pairs are required for planar homography.")
 
         # Construct 8x9 Direct Linear Transform (DLT) matrix A
-        A = []
+        rows: List[List[float]] = []
         for (u, v), (x, y) in zip(image_points, field_points):
-            A.append([-u, -v, -1, 0, 0, 0, u * x, v * x, x])
-            A.append([0, 0, 0, -u, -v, -1, u * y, v * y, y])
-        A = np.array(A, dtype=np.float64)
+            rows.append([-u, -v, -1.0, 0.0, 0.0, 0.0, u * x, v * x, x])
+            rows.append([0.0, 0.0, 0.0, -u, -v, -1.0, u * y, v * y, y])
+        A = np.array(rows, dtype=np.float64)
 
         # Solve Ah = 0 via Singular Value Decomposition
         _, _, Vh = np.linalg.svd(A)

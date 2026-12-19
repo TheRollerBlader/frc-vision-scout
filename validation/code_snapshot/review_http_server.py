@@ -333,8 +333,8 @@ def _make_handler(registry: ReviewSessionRegistry) -> type[BaseHTTPRequestHandle
                     self._send_json(HTTPStatus.OK, resp.model_dump(mode="json"))
                     return
                 if path == "/api/v1/review/frames/slice":
-                    req = FrameInspectionSliceRequest.model_validate(body)
-                    self._send_json(HTTPStatus.OK, registry.slice_frames(req))
+                    slice_req = FrameInspectionSliceRequest.model_validate(body)
+                    self._send_json(HTTPStatus.OK, registry.slice_frames(slice_req))
                     return
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": f"Not found: {path}"})
             except SessionNotFoundError as exc:
@@ -376,7 +376,9 @@ class ReviewHttpServer:
     ) -> None:
         self.registry = registry
         self._httpd = ThreadingHTTPServer((host, port), _make_handler(registry))
-        self.host, self.port = self._httpd.server_address[:2]
+        raw_host, raw_port = self._httpd.server_address[:2]
+        self.host: str = raw_host.decode("utf-8") if isinstance(raw_host, bytes) else str(raw_host)
+        self.port: int = int(raw_port)
         self._thread: Optional[threading.Thread] = None
 
     @property
